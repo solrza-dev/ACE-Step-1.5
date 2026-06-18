@@ -48,6 +48,53 @@ CHECK_UPDATE="true"
 # export ACESTEP_NO_INIT=false
 # export ACESTEP_NO_INIT=true
 
+# ==================== Load .env Configuration ====================
+# Load local ACESTEP_* settings without sourcing arbitrary shell code.
+_load_env_file() {
+    local env_file="${SCRIPT_DIR}/.env"
+    [[ -f "$env_file" ]] || return 0
+
+    echo "[Config] Loading ACE-Step API configuration from .env..."
+    while IFS='=' read -r key value || [[ -n "$key" ]]; do
+        [[ -z "$key" || "$key" =~ ^[[:space:]]*# ]] && continue
+
+        key="${key#"${key%%[![:space:]]*}"}"
+        key="${key%"${key##*[![:space:]]}"}"
+        value="${value#"${value%%[![:space:]]*}"}"
+        value="${value%"${value##*[![:space:]]}"}"
+        value="${value%\"}"
+        value="${value#\"}"
+        value="${value%\'}"
+        value="${value#\'}"
+
+        case "$key" in
+            ACESTEP_API_HOST)
+                [[ -n "$value" ]] && HOST="$value"
+                ;;
+            ACESTEP_API_PORT)
+                [[ -n "$value" ]] && PORT="$value"
+                ;;
+            ACESTEP_API_KEY)
+                [[ -n "$value" ]] && API_KEY="$value"
+                export ACESTEP_API_KEY="$value"
+                ;;
+            ACESTEP_DOWNLOAD_SOURCE)
+                [[ -n "$value" ]] && DOWNLOAD_SOURCE="$value"
+                export ACESTEP_DOWNLOAD_SOURCE="$value"
+                ;;
+            ACESTEP_LM_MODEL_PATH)
+                [[ -n "$value" ]] && LM_MODEL_PATH="$value"
+                export ACESTEP_LM_MODEL_PATH="$value"
+                ;;
+            ACESTEP_*)
+                export "$key=$value"
+                ;;
+        esac
+    done < "$env_file"
+    echo "[Config] .env loaded"
+}
+_load_env_file
+
 # ==================== Launch ====================
 
 # Verify macOS

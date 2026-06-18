@@ -2,7 +2,36 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any, Optional
+
+
+def _env_int(name: str, default: int) -> int:
+    """Return an integer environment override, falling back on invalid input."""
+
+    try:
+        return int(os.getenv(name, str(default)))
+    except (TypeError, ValueError):
+        return default
+
+
+def _env_float(name: str, default: float) -> float:
+    """Return a float environment override, falling back on invalid input."""
+
+    try:
+        return float(os.getenv(name, str(default)))
+    except (TypeError, ValueError):
+        return default
+
+
+def _parser_get(parser: Any, name: str, default: Any = None) -> Any:
+    """Call parser.get while tolerating legacy two-argument implementations."""
+
+    try:
+        return parser.get(name, default)
+    except TypeError:
+        value = parser.get(name)
+        return default if value is None else value
 
 
 def build_generate_music_request(
@@ -53,10 +82,10 @@ def build_generate_music_request(
         time_signature=parser.str("time_signature"),
         audio_duration=parser.float("audio_duration"),
         vocal_language=parser.str("vocal_language", "en"),
-        inference_steps=parser.int("inference_steps", 8),
-        guidance_scale=parser.float("guidance_scale", 7.0),
+        inference_steps=parser.int("inference_steps", _env_int("ACESTEP_DEFAULT_INFERENCE_STEPS", 8)),
+        guidance_scale=parser.float("guidance_scale", _env_float("ACESTEP_DEFAULT_GUIDANCE_SCALE", 7.0)),
         use_random_seed=parser.bool("use_random_seed", True),
-        seed=parser.get("seed", -1),
+        seed=_parser_get(parser, "seed", -1),
         batch_size=parser.int("batch_size"),
         repainting_start=parser.float("repainting_start", 0.0),
         repainting_end=parser.float("repainting_end"),

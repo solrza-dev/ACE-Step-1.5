@@ -2,11 +2,30 @@
 
 from __future__ import annotations
 
+import os
 from typing import List, Literal, Optional, Union
 
 from pydantic import BaseModel, Field
 
 from acestep.constants import DEFAULT_DIT_INSTRUCTION
+
+
+def _env_int(name: str, default: int) -> int:
+    """Return an integer environment override, falling back on invalid input."""
+
+    try:
+        return int(os.getenv(name, str(default)))
+    except (TypeError, ValueError):
+        return default
+
+
+def _env_float(name: str, default: float) -> float:
+    """Return a float environment override, falling back on invalid input."""
+
+    try:
+        return float(os.getenv(name, str(default)))
+    except (TypeError, ValueError):
+        return default
 
 
 class GenerateMusicRequest(BaseModel):
@@ -38,8 +57,8 @@ class GenerateMusicRequest(BaseModel):
     key_scale: str = ""
     time_signature: str = ""
     vocal_language: str = "en"
-    inference_steps: int = 8
-    guidance_scale: float = 7.0
+    inference_steps: int = Field(default_factory=lambda: _env_int("ACESTEP_DEFAULT_INFERENCE_STEPS", 8))
+    guidance_scale: float = Field(default_factory=lambda: _env_float("ACESTEP_DEFAULT_GUIDANCE_SCALE", 7.0))
     use_random_seed: bool = True
     seed: Union[int, str] = -1
 

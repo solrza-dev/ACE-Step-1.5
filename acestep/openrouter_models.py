@@ -6,8 +6,18 @@ chat completions API specification for audio generation.
 
 from __future__ import annotations
 
+import os
 from typing import Any, Dict, List, Literal, Optional, Union
 from pydantic import BaseModel, Field
+
+
+def _env_int(name: str, default: int) -> int:
+    """Return an integer environment override, falling back on invalid input."""
+
+    try:
+        return int(os.getenv(name, str(default)))
+    except (TypeError, ValueError):
+        return default
 
 
 # =============================================================================
@@ -104,7 +114,10 @@ class ChatCompletionRequest(BaseModel):
     # Extended fields for ComfyUI node compatibility
     audio_codes: str = Field(default="", description="Pre-computed audio codes (bypass auto-conversion)")
     cover_noise_strength: float = Field(default=0.0, description="Cover noise strength (0=pure noise, 1=closest to src)")
-    inference_steps: int = Field(default=8, description="Number of diffusion inference steps")
+    inference_steps: int = Field(
+        default_factory=lambda: _env_int("ACESTEP_DEFAULT_INFERENCE_STEPS", 8),
+        description="Number of diffusion inference steps",
+    )
     infer_method: str = Field(default="ode", description="Diffusion inference method: 'ode' or 'sde'")
     lm_cfg_scale: float = Field(default=2.0, description="LM classifier-free guidance scale")
     use_cot_metas: Optional[bool] = Field(default=None, description="Use CoT for metadata generation (auto if None)")
