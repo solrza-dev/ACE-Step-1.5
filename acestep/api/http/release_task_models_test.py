@@ -25,6 +25,9 @@ class ReleaseTaskModelsTests(unittest.TestCase):
         req = GenerateMusicRequest()
         self.assertEqual("", req.audio_code_string)
         self.assertAlmostEqual(0.0, req.cover_noise_strength)
+        self.assertTrue(req.enable_normalization)
+        self.assertEqual(-1.0, req.normalization_db)
+        self.assertTrue(req.dcw_enabled)
 
     def test_audio_code_string_and_cover_noise_strength_are_accepted(self):
         """Model should accept user-supplied audio_code_string and cover_noise_strength."""
@@ -32,6 +35,19 @@ class ReleaseTaskModelsTests(unittest.TestCase):
         req = GenerateMusicRequest(audio_code_string="<|audio_code_1|>", cover_noise_strength=0.75)
         self.assertEqual("<|audio_code_1|>", req.audio_code_string)
         self.assertAlmostEqual(0.75, req.cover_noise_strength)
+
+    def test_normalization_controls_are_accepted(self):
+        """Model should accept an explicit opt-out from output normalization."""
+
+        req = GenerateMusicRequest(enable_normalization=False, normalization_db=-6.0)
+        self.assertFalse(req.enable_normalization)
+        self.assertEqual(-6.0, req.normalization_db)
+
+    def test_dcw_correction_can_be_disabled(self):
+        """Model should accept an explicit opt-out from DCW correction."""
+
+        req = GenerateMusicRequest(dcw_enabled=False)
+        self.assertFalse(req.dcw_enabled)
 
 
 if __name__ == "__main__":

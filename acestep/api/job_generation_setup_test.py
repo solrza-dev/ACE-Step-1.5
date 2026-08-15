@@ -28,6 +28,9 @@ def _base_req() -> SimpleNamespace:
         repainting_end=-1,
         audio_cover_strength=0.0,
         cover_noise_strength=0.0,
+        enable_normalization=True,
+        normalization_db=-1.0,
+        dcw_enabled=True,
         audio_code_string="",
         lm_temperature=0.85,
         lm_cfg_scale=2.5,
@@ -173,6 +176,94 @@ class JobGenerationSetupTests(unittest.TestCase):
 
         self.assertEqual("<|audio_code_42|>", setup.params.audio_codes)
         self.assertAlmostEqual(0.42, setup.params.cover_noise_strength)
+
+    def test_build_generation_setup_can_disable_output_normalization(self) -> None:
+        """API setup should preserve an explicit no-normalization request."""
+
+        req = _base_req()
+        req.enable_normalization = False
+        req.normalization_db = -6.0
+        setup = build_generation_setup(
+            req=req,
+            caption="cap",
+            lyrics="lyr",
+            bpm=84,
+            key_scale="C major",
+            time_signature="4/4",
+            audio_duration=10.0,
+            thinking=False,
+            sample_mode=False,
+            format_has_duration=False,
+            use_cot_caption=False,
+            use_cot_language=False,
+            lm_top_k=0,
+            lm_top_p=0.9,
+            parse_timesteps=lambda _value: None,
+            is_instrumental=lambda _lyrics: True,
+            default_dit_instruction="default instruction",
+            task_instructions={},
+        )
+
+        self.assertFalse(setup.params.enable_normalization)
+        self.assertEqual(-6.0, setup.params.normalization_db)
+
+    def test_build_generation_setup_preserves_legacy_normalization_defaults(self) -> None:
+        """Older request objects should retain existing normalization behavior."""
+
+        req = _base_req()
+        del req.enable_normalization
+        del req.normalization_db
+        setup = build_generation_setup(
+            req=req,
+            caption="cap",
+            lyrics="lyr",
+            bpm=84,
+            key_scale="C major",
+            time_signature="4/4",
+            audio_duration=10.0,
+            thinking=False,
+            sample_mode=False,
+            format_has_duration=False,
+            use_cot_caption=False,
+            use_cot_language=False,
+            lm_top_k=0,
+            lm_top_p=0.9,
+            parse_timesteps=lambda _value: None,
+            is_instrumental=lambda _lyrics: True,
+            default_dit_instruction="default instruction",
+            task_instructions={},
+        )
+
+        self.assertTrue(setup.params.enable_normalization)
+        self.assertEqual(-1.0, setup.params.normalization_db)
+
+    def test_build_generation_setup_can_disable_dcw_correction(self) -> None:
+        """API setup should preserve an explicit no-DCW request."""
+
+        req = _base_req()
+        req.dcw_enabled = False
+        setup = build_generation_setup(
+            req=req,
+            caption="cap",
+            lyrics="lyr",
+            bpm=84,
+            key_scale="C major",
+            time_signature="4/4",
+            audio_duration=10.0,
+            thinking=False,
+            sample_mode=False,
+            format_has_duration=False,
+            use_cot_caption=False,
+            use_cot_language=False,
+            lm_top_k=0,
+            lm_top_p=0.9,
+            parse_timesteps=lambda _value: None,
+            is_instrumental=lambda _lyrics: True,
+            default_dit_instruction="default instruction",
+            task_instructions={},
+        )
+
+        self.assertFalse(setup.params.dcw_enabled)
 
 
     def test_auto_duration_sentinel_passes_through(self) -> None:

@@ -76,6 +76,14 @@ class GenerateMusicRequest(BaseModel):
         default=0.0,
         description="Cover noise blending strength (0.0=pure noise, 1.0=closest to source audio). Used for cover/repaint tasks.",
     )
+    enable_normalization: bool = Field(
+        default=True,
+        description="Apply peak normalization to generated audio before saving.",
+    )
+    normalization_db: float = Field(
+        default=-1.0,
+        description="Peak normalization target in dBFS when normalization is enabled.",
+    )
     audio_code_string: str = Field(
         default="",
         description="User-provided audio semantic codes string for code-control generation. When non-empty, skips LM code generation.",
@@ -105,6 +113,10 @@ class GenerateMusicRequest(BaseModel):
     extract_codes_only: bool = False
 
     use_adg: bool = False
+    dcw_enabled: bool = Field(
+        default=True,
+        description="Apply Differential Correction in Wavelet domain during sampling.",
+    )
     cfg_interval_start: float = 0.0
     cfg_interval_end: float = 1.0
     infer_method: str = "ode"  # "ode" or "sde" - diffusion inference method
