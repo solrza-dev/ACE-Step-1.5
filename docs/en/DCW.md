@@ -153,8 +153,8 @@ think-CoT): `dcw_mode="double"`, `dcw_scaler=0.05`,
 overall DCW gain is small and the optimum band drifts slightly, so Gradio
 switches to `dcw_scaler=0.02` and `dcw_high_scaler=0.06` when Think is
 enabled.  Direct Python callers can override these values on
-`GenerationParams`; the HTTP generation routes currently use the
-`GenerationParams` defaults and do not expose per-request `dcw_*` fields.
+`GenerationParams`. HTTP `/release_task` callers can set `dcw_enabled` per
+request; the remaining `dcw_*` settings use the `GenerationParams` defaults.
 
 - `"low"` alone (`dcw_scaler=0.02`) is a safer, more conservative
   setting if `"double"` sounds too aggressive for a given track.

@@ -142,6 +142,8 @@ Suitable for passing only text parameters, or referencing audio file paths that 
 | `thinking` | bool | `false` | Whether to use 5Hz LM to generate audio codes (lm-dit behavior) |
 | `vocal_language` | string | `"en"` | Lyrics language (en, zh, ja, etc.) |
 | `audio_format` | string | `"mp3"` | Output format: `flac`, `mp3`, `opus`, `aac`, `wav`, `wav32` |
+| `enable_normalization` | bool | `true` | Apply peak normalization to generated audio before saving. |
+| `normalization_db` | float | `-1.0` | Peak normalization target in dBFS when `enable_normalization` is enabled. |
 
 **Sample/Description Mode Parameters**:
 
@@ -212,6 +214,7 @@ User-provided values always win; LM only fills the fields that are empty/missing
 | `infer_method` | string | `"ode"` | Diffusion inference method: `"ode"` (Euler, faster) or `"sde"` (stochastic). |
 | `timesteps` | string | null | Custom timesteps as comma-separated values (e.g., `"0.97,0.76,0.615,0.5,0.395,0.28,0.18,0.085,0"`). Overrides `inference_steps` and `shift`. |
 | `use_adg` | bool | `false` | Use Adaptive Dual Guidance (base model only) |
+| `dcw_enabled` | bool | `true` | Apply Differential Correction in Wavelet domain during sampling. Set to `false` for an uncorrected sampler A/B. |
 | `cfg_interval_start` | float | `0.0` | CFG application start ratio (0.0-1.0) |
 | `cfg_interval_end` | float | `1.0` | CFG application end ratio (0.0-1.0) |
 
